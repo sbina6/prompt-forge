@@ -133,8 +133,9 @@ each, including one request run through both version 1.0 and version 1.1.
 
 ## Status and limits
 
-- Version 2.1 is dated 10 December 2026. It adds the run step to version 1.1, released on
-  21 November 2026.
+- Version 2.1 is dated 10 December 2026 and is published as the
+  [v2.1 release](https://github.com/sbina6/prompt-forge/releases/tag/v2.1), with its zip. It adds
+  the run step to version 1.1, released on 21 November 2026.
 - Version 1.1 was checked with the scripts in [`tests/`](tests) and with four dry runs written by
   following the skill by hand. Version 2.1's run step was also acted out by fresh agents, from the
   skill text alone, in five rounds of scenarios, with reviews for facts, fit and consistency
