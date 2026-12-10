@@ -1,9 +1,11 @@
 # Design: why Prompt Forge works the way it does
 
-This document records the reasoning behind version 1.1: what was wrong with version 1.0, what the
-current documentation says about how agents behave, the principles that follow, and every design
-decision with the alternatives that were rejected. It is written for the owner, for colleagues who
-want to change the skill, and for future Claude sessions that are asked to build the next version.
+This document records the reasoning behind versions 1.1 and 2.1: what was wrong with version 1.0,
+what the current documentation says about how agents behave, the principles that follow, and every
+design decision with the alternatives that were rejected. Version 2.1 added one decision,
+[D21](#d21-running-the-prompt-from-here-left-to-run-or-watched), and amended D01, D10, D14, D18 and
+D20. It is written for the owner, for colleagues who want to change the skill, and for future
+Claude sessions that are asked to build the next version.
 
 Source numbers such as (S2) refer to [SOURCES.md](SOURCES.md). The step-by-step account of how the
 work was done is in [BUILD-HISTORY.md](BUILD-HISTORY.md).
@@ -171,6 +173,10 @@ of the file ([D18](#d18-the-order-of-the-file)) and the use of tables keep it us
 **Revisit when** skills can be updated with several files from a chat, or the file approaches 500
 lines.
 
+**Since 2.1.** The file is at 495 lines, close to that limit. It stays one file: the run step is
+short, and D18's rule to cut before adding now limits growth. The next large addition should come
+with a cut, or with a decision to split the file.
+
 ### D02 The scope ledger
 
 **Context.** Version 1.0 told the writer to right-size. That did not prevent a request for one
@@ -337,6 +343,10 @@ rejected because the owner prefers a confirmation to a silent assumption.
 
 **Cost.** One extra question in ambiguous cases. Saying "a prompt to…" or "do it here" avoids it.
 
+**Since 2.1.** Where the session can start one, "offer to run it" takes the form of the run offer
+of [D21](#d21-running-the-prompt-from-here-left-to-run-or-watched). It comes after the prompt is
+delivered, and nothing starts without the user's word.
+
 ### D11 Calm wording and scoped rules
 
 **Context.** Recent models over-apply forceful wording, and they treat absolutes as absolute (S1,
@@ -392,6 +402,10 @@ ones. See [BUILD-HISTORY.md](BUILD-HISTORY.md#step-5-dry-runs).
 **Decision.** One line, the prompt in a single copyable block, run notes of at most five lines,
 then up to three assumptions and up to three left-out extras. Nothing more.
 
+Since 2.1 there is a fifth part, and it is conditional: one line offering to run the prompt in a new
+session ([D21](#d21-running-the-prompt-from-here-left-to-run-or-watched)). It appears only where the
+session can start one, and only when the user has not already said how to run the prompt.
+
 **Why.** Earlier answers arrived with long explanations and menus of variants. The caps apply the
 skill's own rule to its own output. The copyable block matters on a phone, where plain text has no
 copy button.
@@ -441,9 +455,17 @@ data, and the honest closing report are all still in the skill.
 **Context.** Claude Code keeps roughly the first 5,000 tokens of an invoked skill once a long
 session has been compacted (S10).
 
-**Decision.** The method comes first: Route, Scope, Size, Shape and Write end at an estimated
-4,500 tokens. The agent notes, the repair table and the examples follow. If the tail is dropped
-after compaction, the method survives. A check enforces the order and the estimate.
+**Decision.** The method comes first: Route, Scope, Size, Shape and Write ended at an estimated
+4,500 tokens in 1.1, and end at about 4,880 in 2.1. The agent notes, the repair table and the
+examples follow. If the tail is dropped after compaction, the method survives. A check enforces the
+order and the estimate.
+
+**In 2.1.** The run step's launch and watch rules sit at the end of the method, because the
+watching session is the one most likely to compact, and they have to survive. The desktop-app
+details are in the agent notes, and the run offer names them as its route, so a compacted session
+makes no offer instead of improvising one. To make room, the maintainers' pointer moved from the
+version paragraph near the top to the end of the file. About 120 tokens are left. The next addition
+to the method should come with a cut.
 
 ### D19 The description and its triggers
 
@@ -459,14 +481,95 @@ the skill does not appear where no prompt is wanted.
 
 ### D20 The version number
 
-**Decision.** This release is 1.1. The owner asked for that number in place of 2. It fits: the
-name, the purpose and the way the skill is invoked are unchanged, and a 2.0 is reserved for a
-change of method. The number is stored in `VERSION`, under `metadata.version` at the top of
-`SKILL.md`, and in the first paragraph of the skill text.
+**Decision (1.1).** The rebuild was numbered 1.1. The owner asked for that number in place of 2. It
+fits: the name, the purpose and the way the skill is invoked are unchanged, and a 2.0 was then
+reserved for a change of method. The number is stored in `VERSION`, under `metadata.version` at the
+top of `SKILL.md`, and in the version paragraph near the top of the skill text.
 
 **Why three places.** The review card keeps only the name and description from the top of the
 file, so the number in the body is the one that survives every install route. The `metadata` entry
 is the standard place and survives a zip upload. A check keeps the three in step.
+
+**Version 2.1.** The owner asked for 2.1 for the release that added the run step. By the table in
+[MAINTAINING.md](MAINTAINING.md#version-numbers), a behaviour change inside the same method would
+be 1.2. The owner's number reflects that the skill now does more than write a prompt: it can start
+the run and supervise it. There is no 2.0. The check that guards against leftover "v2" labels from
+the 1.1 build now accepts real numbers such as 2.1.
+
+### D21 Running the prompt from here: left to run or watched
+
+**Context.** In December 2026 a user asked the skill, in the Claude desktop app, for a Large prompt
+to fix, build and deploy a home-assistant agent. Once the prompt was delivered, they wrote in a
+separate message: run it in a new session, and check on that session and tell me how it goes. The
+skill had no step for this, so the forging session improvised. It started a separate session with
+the prompt as its brief, in a fresh context, in the same folder and permission mode. It appended a
+line telling the session to keep going until the done-list held, in place of a `/goal` line only the
+user could type. It checked once that the session was running and promised to report when it
+stopped. The owner then asked for this to become part of the skill, with two choices: run the
+prompt as a new session, or run it as a new session that the forging session checks on and reports
+progress from.
+
+**Decision.** The delivery gets a fifth part, and the method gets two short paragraphs after it.
+
+- **Where.** At the end of Deliver, and after a repaired prompt too. Not as a question at Route and
+  not as a sixth step: the user sees the prompt, its assumptions and Left out before anything runs,
+  and can change them first. Route's "do it here" stays for asks that name the thing itself.
+- **When.** Only where this session can start a session the user can open, by a route the agent
+  notes describe, in the agent and folder the run notes name (this folder only when the work
+  belongs in it), and only if the user has not already said how to run it. Naming the route makes
+  the rule fail closed: a session that has lost its agent notes to compaction makes no offer
+  instead of improvising one. It is one line that names the folder and the permission mode and
+  costs nothing to ignore; in the desktop app it can be the closing question with two buttons.
+  Nothing starts without the user's word, which may already be in the first message.
+- **Launch.** A fresh session with the prompt exactly as delivered and its attachments, never the
+  forging conversation, whose Left-out extras would come back as work. Nothing is appended to the
+  prompt: what runs is what the user saw and what the Test step checked. The only other text sent
+  is a short background with the goal, a note that the prompt is complete and the paths of attached
+  files. The user is told where it runs, in which permission mode, and that its approvals wait for
+  them there. A `/goal` line stays the user's to type only when the run is left alone: turns it
+  starts do not reach the watcher, whose nudges do the same job.
+- **Watching** is a loop with the four parts of D06, named in plain words rather than repeated as
+  labels. Its check is the done-list against what the session ran and showed: the report is a
+  claim, an item is marked shown only when the watcher saw all of it, in the command's output or in
+  a file or diff it read itself, because a transcript that shows an edit being made does not show
+  that the edit is right, and the result or diff is looked at once before the run is called done.
+  Its exit is the done-list holding, or the user saying stop. Its cap is two nudges without
+  progress, never past an ask-first item, the prompt's own cap, or anything the user told the
+  session directly. Its reports lead with the verdict and, while the session runs, what it is
+  working on, because a tally of end-state checks says little about progress on a long run. Its
+  state is those replies, so no file is written; after a compaction the watcher re-reads the prompt
+  at the start of the session's transcript, because it must mark against the exact done-list. It
+  looks only when the session stops or the user asks, because polling only spends tokens.
+- **Relay.** Questions the prompt does not answer, every approval and any failure go to the user.
+  Their answers go back in their own words, except at a prompt the session is waiting on, an
+  approval or a question. A message is delivered only at the session's next tool round, so it
+  cannot answer one, and the user is sent to the session. The app does not report turns the user
+  drives there, so when the watcher sends the user to type something, such as a secret, it
+  subscribes once to hear when that turn ends. It does so after the user says they have sent it,
+  because a subscription made while the session is idle sends its notice at once. A failed run is
+  restarted only on their word, because a rerun repeats its actions.
+- **Scope.** The watcher does none of the session's work, since two sessions editing one folder
+  collide, and adds nothing the prompt left out unless the user asks.
+- **Capability first** (D08). The method speaks of "a session the user can open". The desktop
+  app's tool names, how it wakes the forging session, and what to do where no session can be
+  started are in the agent notes, with their date.
+
+**Considered.** Forking the forging conversation into the new session; appending the keep-going
+line, as the case did; sending `/goal` into the session as a message; checking on a timer; the
+app's own offer card; a menu of run choices after every forge; asking at Route; a sub-agent as the
+runner; a state file; rerunning the session's checks; relay-only watching; starting a terminal
+background session; asking the session to message back at milestones. Section 7 says why each was
+turned down.
+
+**Evidence.** Three competing designs were written by independent sub-agents, scored by two judges
+with different lenses, and merged by a synthesizer. The result was acted out by fresh agents from
+the skill text alone, in five rounds of scenarios, with reviews for facts, principles, fit to the
+owner's request and documentation consistency between them. Most rounds changed the text. See
+[BUILD-HISTORY.md](BUILD-HISTORY.md#version-21-the-run-step). It has not yet been tried in a real
+watched run under its final wording.
+
+**Cost.** About 380 tokens of method (from about 4,500 to about 4,880) and 57 lines (438 to 495).
+A watched run spends tokens in the forging session each time it looks.
 
 ## 7. Considered and rejected
 
@@ -481,7 +584,21 @@ is the standard place and survives a zip upload. A check keeps the three in step
 | A separate prompt variant for each agent | Three times the maintenance; the fallback line covers the difference |
 | Keeping the version 1.0 "gold standard" as the template for Large prompts | It primes heavy output; Large is defined by what it adds |
 | Splitting the skill into one file per task type | Cannot be updated through the review card; see [D01](#d01-one-self-contained-file) |
-| Calling the release 2.0 | See [D20](#d20-the-version-number) |
+| Calling the 1.1 release 2.0 | See [D20](#d20-the-version-number) |
+| Starting the run as a fork of the forging conversation | The Left-out extras would come back as work, and the prompt was written and tested to stand alone; see [D21](#d21-running-the-prompt-from-here-left-to-run-or-watched) |
+| Appending a keep-going line to the prompt at launch, as the first improvised run did | What runs would differ from what the user saw and the Test step checked, and "stop only at ask-first items" can override a prompt's other stops. The watcher's capped nudge does the job |
+| Sending `/goal` into the new session as a message | It is not verified that a sent message runs as a command; the line stays the user's to type |
+| Checking on the run on a timer, or asking it "are you done?" | It spends tokens in both sessions. The app already says when the session stops, and the user can ask at any time |
+| The desktop app's own offer card for the run | It has only "New session" and "Do it here", with no watch choice; a session the user starts from a proposal card does not report back |
+| A menu of run choices after every forge, with a recommendation by size | Friction on every delivery, Micro included; one ignorable line does the job |
+| Asking how to run the prompt at the Route step | The user should see the prompt, its assumptions and Left out before anything runs |
+| A sub-agent as the runner | It runs inside the forging session, not as a session the user can open, and it returns only a summary |
+| Leaving a `/goal` line to the user in a watched run | Turns it starts do not reach the watcher, so the run's end could go unchecked; the watcher's nudges do the same job |
+| A state file for the watch | It would write into the user's project; the progress replies are the state |
+| Rerunning the session's checks before calling the run done | Stacked verification ([D05](#d05-a-check-not-a-pile-of-verification)); one look at the result or diff is enough |
+| Strict relay-only watching, with no nudges | Every premature "should I continue?" would come back to the user, which is the failure the step exists to prevent |
+| Starting a background session from a terminal with `claude --bg` | The watch steps rely on the desktop app's session tools, and a terminal route has not been tried. (`claude --bg` can be given a mode with `--permission-mode`.) |
+| Asking the new session to message back at each milestone | It changes what runs and wakes the forging session mid-run; "how's it going?" gives the same view on demand |
 
 ## 8. Known limits
 
@@ -489,17 +606,32 @@ These are stated plainly so that nobody mistakes the current evidence for more t
 
 - **No independent evaluation yet.** The four dry runs were written by the same session that wrote
   the skill. That is a sanity check, not a test.
-- **No end-to-end runs.** None of the forged prompts has been executed by a coding agent. The
-  claim that version 1.1 prompts lead to better runs rests on the documentation and on the
-  before-and-after comparison, not on measured outcomes.
+- **No end-to-end runs.** Apart from the improvised run in D21, whose outcome is not recorded here,
+  none of the forged prompts has been executed by a coding agent. The claim that version 1.1
+  prompts lead to better runs rests on the documentation and on the before-and-after comparison,
+  not on measured outcomes.
 - **Trigger accuracy is unmeasured.** The description was written with care and not tested against
   a set of should-trigger and should-not-trigger asks.
 - **The numbers are judgment calls.** The ceilings, the default of four sub-agents, and the caps of
   two attempts and three approaches were chosen by reasoning and checked on six prompts.
-- **The agent notes will age.** They were checked in November 2026.
+- **The agent notes will age.** They were checked in November 2026, and the desktop-app notes in
+  December 2026.
 - **The file is long.** It is one file for good reasons, and it is near the size where a skill
   becomes harder to follow.
 - **The examples are few.** Four cases cannot cover six task types and four sizes.
+- **The run step has not run for real under its final wording.** Its evidence is mechanical checks,
+  a judged design panel, cold scenario runs by fresh agents and reviews. It needs one real watched
+  run, as [MAINTAINING.md](MAINTAINING.md#testing-properly) describes.
+- **No run offer in a terminal.** Claude Code in a terminal can start background sessions, but a way
+  to start and watch one from inside a session at no higher permission mode has not been verified.
+- **The watcher sees what the session shows.** An item whose command output the session did not
+  show can only be marked "claimed", since the watcher does not rerun checks, and an approval
+  waiting in the session does not wake the watcher. Nor does a turn the user drives in the session,
+  unless the watcher subscribed to hear when it ends; otherwise it hears of it at its own next
+  turn. That subscription is taken from the tool's definition and has not been seen working in a
+  real run.
+- **The method is nearly full.** About 4,880 of roughly 5,000 tokens, and the file is 495 of 500
+  lines.
 
 [MAINTAINING.md](MAINTAINING.md#testing-properly) describes the evaluation that would close the
 first three gaps.

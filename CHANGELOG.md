@@ -4,6 +4,63 @@ Every notable change to Prompt Forge. The rules for version numbers are in
 [docs/MAINTAINING.md](docs/MAINTAINING.md#version-numbers), and the reasons behind the changes are
 in [docs/DESIGN.md](docs/DESIGN.md).
 
+## [2.1] - 2026-12-10
+
+Prompt Forge can now run the prompt it wrote. Where the session can start another one, it offers to
+start the prompt in a new session, left to run or watched, and when it watches it checks the
+session's work against the prompt's done-list when it stops and whenever you ask.
+
+### Added
+
+- **Run offer.** When the session can start a session you can open, in the agent and folder the run
+  notes name (or its own folder when the work belongs there), the answer ends with one line
+  offering to start the prompt in that folder and permission mode, left to run or watched. In the
+  Claude desktop app's Code tab it can be the closing question with two buttons. If you have
+  already said how to run it ("…then run it and keep me posted"), there is no question. A repaired
+  prompt gets the same offer, with a reminder that a rerun repeats what the last run already did.
+- **Launch.** The new session starts fresh, with the prompt exactly as delivered and its
+  attachments, never with the conversation the prompt was forged in, so the extras under Left out
+  stay out. Anything that exists only in the chat you are asked to save into the folder first. You
+  are told where it runs, in which permission mode, and that its approvals wait for you there.
+- **Watching.** The forging session looks when the session stops or when you ask, never on a timer.
+  It treats the session's report as a claim, marks each done-list item shown (only when it saw all
+  of it: the command's output, or a file or diff it read), claimed or open, looks at the result or
+  diff before calling it done, and reports verdict first, with what the session is working on while
+  it runs. It points a session that stops early back to the prompt, at most twice without progress,
+  and never past an ask-first item, the prompt's own cap or anything you told the session yourself.
+  Questions the prompt does not answer, every approval and any failure come to you; your replies go
+  back in your own words, except for a prompt the session is waiting on, which you answer there.
+  When it sends you to type something in the run yourself, it asks, once you have, to hear when
+  that turn ends. It does none of the work and adds nothing the prompt left out.
+- **Agent notes** for the Claude desktop app's session tools, checked against their definitions and
+  the app's own instructions in December 2026, and for agents that cannot start a session.
+- **Checks.** The run step's key sentences are guarded, and none of the desktop app's session tools
+  may be named before "Agent notes".
+- **Documentation.** A usage section on running the prompt, decision D21 with the alternatives that
+  were turned down, sources S19 to S25, new evaluation asks, and a build record for this version.
+
+### Changed
+
+- **Delivery format.** A fifth part, conditional: the run offer.
+- **The maintainers' pointer** moved from the version paragraph near the top to the end of the
+  skill, to leave more room in the method's token budget.
+- **The version check** accepts real numbers such as 2.1 and still flags a bare "v2".
+- **Tooling.** `tests/run_checks.py` flushes its headers, so they appear in order in CI logs, and
+  the guides use `python3`.
+
+### Known limits
+
+- The run step was checked by scripts, acted out by fresh agents in five rounds of scenarios, and
+  reviewed for facts, fit and consistency. It has not yet been tried in a real watched run under
+  its final wording. See [docs/BUILD-HISTORY.md](docs/BUILD-HISTORY.md#version-21-the-run-step).
+- Claude Code in a terminal gets no run offer yet. It can start background sessions, but a way to
+  start and watch one from inside a session has not been verified.
+- Cloud sessions can be left to run but not watched, because they never report back.
+- The method is now about 4,880 of its roughly 5,000 tokens, and the file 495 of 500 lines.
+
+The owner chose the number 2.1. There is no 2.0; see
+[docs/DESIGN.md](docs/DESIGN.md#d20-the-version-number).
+
 ## [1.1] - 2026-11-21
 
 A rebuild of the skill around one idea: current agents do everything a prompt says, so the prompt

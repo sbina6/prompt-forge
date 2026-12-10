@@ -3,7 +3,7 @@
 The zip holds one folder, prompt-forge/, with SKILL.md inside it. That is the layout the
 Claude apps expect when a skill is uploaded.
 
-Run from anywhere:  python tools/package_skill.py
+Run from anywhere:  python3 tools/package_skill.py
 """
 from __future__ import annotations
 

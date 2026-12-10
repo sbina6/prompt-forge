@@ -1,6 +1,6 @@
 """Check that every relative link in the repository's Markdown files points at something that exists.
 
-Run from anywhere:  python tests/check_links.py
+Run from anywhere:  python3 tests/check_links.py
 
 Checked: links to files and folders in this repository, and links to headings (anchors) in
 Markdown files. Not checked: web links, which are not fetched.

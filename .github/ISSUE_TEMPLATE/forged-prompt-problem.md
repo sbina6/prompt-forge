@@ -33,12 +33,14 @@ Tick what fits:
 - [ ] It used sub-agents for trivial work
 - [ ] It lost track on a long run
 - [ ] The prompt was the wrong size for the task
+- [ ] Prompt Forge started or watched the run, and that part went wrong
 - [ ] Something else
 
-Describe what the agent did.
+Describe what the agent did. If Prompt Forge started the run in a new session, say whether it was
+left to run or watched, and what the watching session reported against what the session showed.
 
 ## What you expected
 
 ## Version
 
-The skill's first paragraph says "This is version …". Which version produced this prompt?
+Near the top, the skill says "This is version …". Which version produced this prompt?

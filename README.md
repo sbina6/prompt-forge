@@ -1,11 +1,13 @@
 # Prompt Forge
 
-**Version 1.1** · a skill for Claude
+**Version 2.1** · a skill for Claude
 
 Prompt Forge turns a rough idea into a prompt that an autonomous AI agent can run well. You say
 what you want built, researched, designed or automated. It gives you a prompt to paste into Claude
 Code, Cursor, Codex or a Claude chat. The prompt is sized to the task, makes the agent prove its
-result, and uses sub-agents and loops only where they pay off.
+result, and uses sub-agents and loops only where they pay off. In the Claude desktop app's Code tab
+it can also start the prompt in a new session for you, and watch that session against the prompt's
+done-list.
 
 The whole skill is one file: [`skill/prompt-forge/SKILL.md`](skill/prompt-forge/SKILL.md).
 Everything else in this repository explains how to use it, why it is built the way it is, and how
@@ -32,12 +34,15 @@ to change it safely.
    This prompt made the agent build far too much. Fix it: [paste the prompt]
    ```
 
-3. You get four things back, in this order:
+3. You get four things back, in this order, and sometimes a fifth:
    - one line saying what the prompt produces and how big it is;
    - the prompt, in a block you can copy;
    - short run notes: where to paste it, any command worth typing, any cost to expect;
-   - the assumptions it made, and the extras it left out and can add on request.
-4. Paste the prompt into your agent as the first message of a fresh session.
+   - the assumptions it made, and the extras it left out and can add on request;
+   - where the session can start another one, a one-line offer to run the prompt for you.
+4. Paste the prompt into your agent as the first message of a fresh session. Or, in the Claude
+   desktop app's Code tab, take the offer: it starts the prompt in a new session and either leaves
+   it to run or watches it, reporting when the app says it stopped and whenever you ask.
 
 ## What it does
 
@@ -53,6 +58,7 @@ to change it safely.
 | Prompt repair | Give it a prompt that misbehaved and it returns the smallest fix. | [Fixing a prompt](docs/USAGE.md#13-fixing-a-prompt-that-misbehaved) |
 | Prompt or result | If you ask for the thing itself, it asks once whether you want a prompt or the work done here. | [Prompt or result](docs/USAGE.md#3-prompt-or-result) |
 | Self-test | It reads its own draft as the receiving agent would, and for big prompts hands that read to a fresh sub-agent. | [How it works](#how-it-works) |
+| Run it for you | In the Claude desktop app's Code tab it can start the prompt in a new session, left to run or watched. When it watches, it checks the session's work against the done-list and tells you what is shown, what is only claimed and what needs you. | [Running the prompt](docs/USAGE.md#14-running-the-prompt) |
 
 ## How it works
 
@@ -66,11 +72,16 @@ flowchart LR
     Z --> H["4 Shape<br/>done-list, loops, sub-agents"]
     H --> W["5 Write<br/>write, cut, test, deliver"]
     W --> O(["Prompt, run notes,<br/>assumptions, left out"])
+    O -. "if you take the offer" .-> N(["A new session,<br/>left to run or watched"])
 ```
 
 One idea sits behind all five: **current agents do what the prompt says, all of it.** A prompt
 that lists ten deliverables gets ten deliverables. So the skill aims for the smallest prompt that
 still gets the result proven. The reasoning is set out in [docs/DESIGN.md](docs/DESIGN.md).
+
+The same idea shapes the optional run. A session started by Prompt Forge gets the prompt exactly as
+you saw it and nothing from the conversation, so the extras it left out stay out. When it watches,
+it treats the session's report as a claim and checks it against the done-list.
 
 ## The four sizes
 
@@ -109,7 +120,7 @@ each, including one request run through both version 1.0 and version 1.1.
 | [`docs/INSTALL.md`](docs/INSTALL.md) | Installing and updating in the Claude apps and in Claude Code |
 | [`docs/USAGE.md`](docs/USAGE.md) | Every feature and how to use it |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Why each rule exists, the alternatives that were rejected, the known limits |
-| [`docs/BUILD-HISTORY.md`](docs/BUILD-HISTORY.md) | How version 1.1 was built, step by step, and what was and was not tested |
+| [`docs/BUILD-HISTORY.md`](docs/BUILD-HISTORY.md) | How versions 1.1 and 2.1 were built, step by step, and what was and was not tested |
 | [`docs/MAINTAINING.md`](docs/MAINTAINING.md) | How to change the skill, test it and release a version |
 | [`docs/SOURCES.md`](docs/SOURCES.md) | The documentation the design relies on, with the date each page was checked |
 | [`examples/`](examples/README.md) | Four asks with the full prompts and the reasoning |
@@ -122,19 +133,24 @@ each, including one request run through both version 1.0 and version 1.1.
 
 ## Status and limits
 
-- Version 1.1 was released on 21 November 2026.
-- It was checked with the scripts in [`tests/`](tests) and with four dry runs written by following
-  the skill by hand. It has not yet been evaluated by independent agent runs, and the prompts it
-  forges have not yet been executed end to end by a coding agent. The details are in
-  [docs/BUILD-HISTORY.md](docs/BUILD-HISTORY.md#what-was-not-done).
-- The notes about specific agents and commands were checked in November 2026. Those products change
-  quickly; [docs/MAINTAINING.md](docs/MAINTAINING.md#refreshing-the-agent-notes) says how to refresh
-  them.
+- Version 2.1 is dated 10 December 2026. It adds the run step to version 1.1, released on
+  21 November 2026.
+- Version 1.1 was checked with the scripts in [`tests/`](tests) and with four dry runs written by
+  following the skill by hand. Version 2.1's run step was also acted out by fresh agents, from the
+  skill text alone, in five rounds of scenarios, with reviews for facts, fit and consistency
+  between them. It has not yet been tried in a real watched run.
+- Neither version has had the independent evaluation described in docs/MAINTAINING.md, and no
+  forged prompt has yet been run end to end with its outcome recorded. The details are in
+  [docs/BUILD-HISTORY.md](docs/BUILD-HISTORY.md#version-21-the-run-step).
+- The notes about specific agents and commands were checked in November 2026, and the notes on the
+  Claude desktop app in December 2026. Those products change quickly;
+  [docs/MAINTAINING.md](docs/MAINTAINING.md#refreshing-the-agent-notes) says how to refresh them.
 
 ## Versions
 
 | Version | Date | Summary |
 |---|---|---|
+| 2.1 | 10 December 2026 | Runs the prompt for you in the Claude desktop app's Code tab: a new session, left to run or watched against the done-list |
 | 1.1 | 21 November 2026 | Right-sizing, the scope ledger, loops, sub-agents, all task types, prompt repair, one self-contained file |
 | 1.0 | 2026 | The original: software build prompts with a fixed, heavy structure. Archived in [`archive/v1.0/`](archive/v1.0/README.md). |
 
@@ -142,5 +158,4 @@ The full list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-This is a private project and no license has been granted. Choose one before making the repository
-public.
+The repository is public, but no license has been granted yet.

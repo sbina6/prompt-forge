@@ -36,7 +36,7 @@ considered.
 4. Run the checks:
 
    ```text
-   python tests/run_checks.py
+   python3 tests/run_checks.py
    ```
 
 5. Open a pull request and fill in the template.

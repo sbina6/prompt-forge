@@ -1,6 +1,6 @@
 """Run every check in this folder and summarise the result.
 
-Run from anywhere:  python tests/run_checks.py
+Run from anywhere:  python3 tests/run_checks.py
 """
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ CHECKS = ["check_skill.py", "check_examples.py", "check_links.py"]
 def main() -> int:
     failed = []
     for name in CHECKS:
-        print(f"\n===== {name} =====")
+        print(f"\n===== {name} =====", flush=True)
         result = subprocess.run([sys.executable, str(HERE / name)])
         if result.returncode != 0:
             failed.append(name)
-    print("\n===== summary =====")
+    print("\n===== summary =====", flush=True)
     for name in CHECKS:
         print(f"{'FAIL' if name in failed else 'PASS'}  {name}")
     return 1 if failed else 0
