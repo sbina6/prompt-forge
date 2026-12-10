@@ -13,8 +13,9 @@ and, for Claude Code, [Extend Claude with skills](https://code.claude.com/docs/e
 
 Use either route.
 
-- **Download it.** Take `prompt-forge-2.1.zip` from the repository's Releases page, once the owner
-  has published the 2.1 release.
+- **Download it.** Take `prompt-forge-2.1.zip` from the
+  [v2.1 release](https://github.com/sbina6/prompt-forge/releases/tag/v2.1) on the repository's
+  Releases page.
 - **Build it.** From a copy of this repository:
 
   ```text

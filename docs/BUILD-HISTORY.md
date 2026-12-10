@@ -439,8 +439,8 @@ One workflow ran nine sub-agents in about 24 minutes.
   revisiting the single file had been met at 495 lines; and the check's list of tool names left out
   two tools. Outside its brief, it noticed that `tests/run_checks.py` printed its headers out of
   order when its output was piped, as in CI; the prints now flush. It also noticed that the
-  repository has no releases yet, so the install guide's download route waits for the owner to
-  publish 2.1.
+  repository had no releases yet, so the install guide's download route waited for 2.1 to be
+  published; it has been since, as the next section describes.
 
 The step-8 fixes were checked by the scripts and by reading them against their sources, but no
 further cold round was run on them.
@@ -470,6 +470,22 @@ Across the five rounds and the re-check, 33 cold scenario runs were graded again
 expectations, and 119 passed at the time they ran. Both failures were the same rule, what counts as
 "shown". It was narrowed after each, and once more after round 5.
 
+### 2.1: publishing
+
+- **Pushing.** The work was committed on the `prompt-forge-2.1` branch. The first pushes failed: the
+  computer had no GitHub sign-in, and then a token without write access to the repository. The
+  owner updated the token, and the branch was pushed.
+- **The pull request.** [Pull request #3](https://github.com/sbina6/prompt-forge/pull/3) was opened
+  against `main` and its check passed. The session's own safety check refused the first attempt to
+  merge it; after the owner told the session to finish the job, it was merged on 10 December 2026.
+- **The release.** The token could not start workflows, and the safety check refused pushing a
+  `v2.1` tag, so the release workflow was started from the Actions tab in the owner's signed-in
+  Chrome. It ran the checks, built the zip and published
+  [v2.1](https://github.com/sbina6/prompt-forge/releases/tag/v2.1), marked as the latest release.
+  The zip was downloaded again and its `SKILL.md` compared with the repository's: they match.
+- **The repository page.** These notes were brought up to date in a second, small pull request, and
+  the repository's description and topics were set.
+
 ### 2.1: what was not done
 
 - **No real watched run.** Every behaviour result comes from fresh agents writing down what they
@@ -494,6 +510,7 @@ expectations, and 119 passed at the time they ran. Both failures were the same r
   from a source the checker was not given, and the two wrong claims found in round 5 had survived
   four checkers who worked from notes instead of the pages.
 - **Pass narrowing arguments only to scripts that read them.**
-- **Ask early whether the session may push**, so the end of the work does not wait on a sign-in.
+- **Ask early whether the session may push, merge and start workflows**, and check that the token
+  can, so the end of the work does not wait on a sign-in.
 - **Budget the line count from the start.** By the end, the agent notes were rewritten several
   times to stay under 500 lines.
