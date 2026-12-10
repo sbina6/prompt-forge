@@ -1,6 +1,6 @@
 # Using Prompt Forge
 
-This guide covers every feature of version 1.1 and how to use it. The behaviour itself is defined
+This guide covers every feature of version 2.1 and how to use it. The behaviour itself is defined
 in [`skill/prompt-forge/SKILL.md`](../skill/prompt-forge/SKILL.md). If this guide and the skill
 file ever disagree, the skill file is right and this guide needs fixing.
 
@@ -49,7 +49,8 @@ you and listed as an assumption.
 
 ## 2. What comes back
 
-Every answer has the same four parts, in the same order.
+Every answer has the same four parts, in the same order, and a fifth where the session can start
+another one.
 
 1. **One line** that says what the prompt produces, its size and rough word count, and whether it
    uses a loop or sub-agents. For example: "Small prompt, about 290 words: builds the organiser. A
@@ -60,6 +61,11 @@ Every answer has the same four parts, in the same order.
    its own copyable block), and a warning about cost when sub-agents or a workflow are involved.
 4. **Assumptions and Left out**: up to three lines of each. Assumptions are decisions made for
    you. Left out lists the best extras that were kept out of the prompt.
+5. **An offer to run it**, only where the session you are in can start a session you can open, in
+   the agent and folder the run notes name, and only if you have not already said how to run it.
+   It is one line: start it in a new session and leave it to run, or start it and have Prompt
+   Forge watch it. In the Claude desktop app it may appear as the closing question with two
+   buttons. Ignore it and nothing happens. See [Running the prompt](#14-running-the-prompt).
 
 Nothing else is added: no menu of variants and no tour of techniques.
 
@@ -74,11 +80,16 @@ Prompt forge, make me a 2D plan of my workshop.
 If the session you are in could do that work, the ask is ambiguous. The skill asks once: do you
 want a prompt to paste elsewhere, or the work done here now?
 
-- **A prompt:** you get the four parts described above.
+- **A prompt:** you get the parts described above, the run offer included where it applies.
 - **Do it here:** it writes the same right-sized brief as its own plan and carries it out under
   the same rules. You get the result, not a prompt.
 
 To skip the question, say which you want: "a prompt to…" or "do it here".
+
+There is a third way between the two: get the prompt, and have Prompt Forge start it in a new
+session for you, left to run or watched. That choice normally comes after you have seen the prompt,
+so you can change an assumption or pull in an extra first; if you make it in your ask, the run
+starts as soon as the prompt is ready. See [Running the prompt](#14-running-the-prompt).
 
 ## 4. Sizes
 
@@ -321,8 +332,8 @@ they will cost.
 ## 10. Which agent
 
 Tell the skill where the prompt will run if you know. The prompt itself is written in plain
-capability terms, so it works anywhere. The agent only decides which commands the run notes may
-mention.
+capability terms, so it works anywhere. The agent decides which commands the run notes may mention,
+and whether the offer to run the prompt can appear.
 
 | Agent | What changes |
 |---|---|
@@ -330,10 +341,12 @@ mention.
 | Codex | Spawns sub-agents when asked directly, so the prompt says how many, how the work divides, to wait for all, and what summary to return. |
 | Cursor | Delegates by itself or by name, in the background or in parallel. The run notes flag that token cost scales with the number of sub-agents. |
 | Claude chat | Sub-agents and scheduled tasks depend on the session, so the prompt asks for them explicitly and keeps the sequential fallback. |
+| Claude desktop app, Code tab | Everything under Claude Code, and the session that forged the prompt can also start it in a new session, left to run or watched. See [Running the prompt](#14-running-the-prompt). |
 | Unknown | Wording that works anywhere. Any command is offered as an optional extra. |
 
-These notes were checked in November 2026. The products change quickly, so treat a command as a
-suggestion and leave it out if your version does not have it.
+These notes were checked in November 2026, and the desktop-app notes in December 2026. The products
+change quickly, so treat a command as a suggestion and leave it out if your version does not have
+it.
 
 ## 11. Task types beyond software
 
@@ -373,7 +386,8 @@ This prompt made Claude Code build far more than I asked. Fix it:
 
 The skill diagnoses before it edits. It looks for what is missing and for what is too much,
 changes as little as solves the problem, and returns the revised prompt with a three-line list of
-what changed and why.
+what changed and why. Where the session can start another one, the same offer to run it follows,
+with a reminder that a rerun repeats whatever the last run already did.
 
 | What you saw | Usual cause | The fix |
 |---|---|---|
@@ -391,6 +405,11 @@ next version is built from.
 
 ## 14. Running the prompt
 
+There are two ways to run a prompt: paste it yourself, or, where the session you are in can start
+another one, let Prompt Forge start it for you.
+
+### Pasting it yourself
+
 1. Start a fresh session in your agent, in the right folder if files are involved.
 2. Attach anything the run notes tell you to attach.
 3. Paste the prompt as the first message.
@@ -399,6 +418,103 @@ next version is built from.
 **Leaving it alone.** For a long build in Claude Code, auto mode removes the routine approvals and
 a `/goal` line keeps the session going until the done-list holds or the cap is reached. Both are
 optional. The prompt works without them.
+
+### Letting Prompt Forge start it
+
+In the Claude desktop app's Code tab, the session that forged the prompt can start it in a new
+session, which you can open, talk to and stop like any other. It offers this in one line at the end
+of the delivery, naming the folder and the permission mode, with two choices:
+
+| Choice | What happens |
+|---|---|
+| Leave it to run | It starts the session, tells you where it runs, and steps back. When the app reports that the session stopped, you get a line with its link. Nothing is checked on your behalf. |
+| Watch it | It starts the session and keeps an eye on it. When the app reports that the session stopped, and whenever you ask, it checks the session's work against the prompt's done-list and tells you where things stand. |
+
+To choose before the prompt is written, say so in your ask: "…then run it in a new session" or
+"…then run it and keep me posted". The offer is then skipped and the session starts once the prompt
+is ready.
+
+**What the new session gets.** The prompt exactly as you saw it, its attachments, and a short
+background: the goal in a sentence, a note that the prompt is complete, and the paths of attached
+files. It does not get the conversation in which the prompt was forged. That conversation holds the
+extras that were deliberately left out, and a session that saw them would tend to build them. Files
+are named by path. Anything that exists only in the chat, such as a pasted image, you are asked to
+save into the folder first, because the new session starts on the prompt straight away.
+
+**Where it runs.** In the folder the run notes name, or the forging session's own folder when the
+work belongs there; the offer says which. A folder the app has never opened has to be opened in it
+once first. It starts in the same permission mode as the session that started it, or a lower one
+you name, and you are told which: for a hands-off run, switch this session to a mode with fewer
+approvals, such as auto mode, before you answer. If a run Prompt Forge started is still working in
+that folder, you are warned first, because two sessions editing one folder collide.
+
+Approvals and questions in the new session wait for you there. A prompt the session is waiting on,
+an approval or a question, has to be answered in that session: a message from the watching session
+is delivered only at the session's next step, so it cannot answer one. The watching session does
+not see a waiting prompt until the session stops or you ask, so check the new session when the app
+tells you it needs you. If you leave it to run and the run notes suggest a `/goal` line, type it in
+the new session yourself. When it is watched, leave the line out: the watcher's nudges do that job,
+and a turn you start there does not reach the watcher.
+
+### What watching does
+
+- **It looks at the right moments:** when the session stops, and when you ask "how's it going?". It
+  does not poll or set timers, because polling only spends tokens. The app tells it when the
+  session's first turn ends, or a turn the watcher's own message began, once no other run it
+  started is still working. A turn you drive in the new session yourself, or one that is stopped or
+  fails, it hears about the next time you talk to it, unless it sent you there to type something,
+  such as a secret: once you say you have, it asks to be told when that turn ends. So ask whenever
+  you want a fresh look.
+- **It checks instead of trusting.** The session's report is treated as a claim. The watcher reads
+  what the session actually ran and showed, and marks each done-list item as shown (it saw all of
+  it: the command's output, or a file or diff it read itself), claimed or open. A transcript that
+  shows an edit being made does not show that the edit is right. It looks at the result or the diff
+  before calling the run done, and it does not rerun the checks.
+- **It reports briefly, verdict first,** and only what it saw: while the run is going, what it is
+  working on, then the done-list marks. An illustration of the format, not output from a real run:
+
+  ```text
+  Running: 1 of 3 done-list items shown.
+  Now: starting the app for the curl check.
+  Shown: pytest passes, 7 tests, including the two new ones.
+  Open: the curl check of /export.csv, and "existing tests unchanged" until I read the diff.
+  Needs you: nothing. It asked about an Excel export; I pointed it back to the prompt's
+  "build only what's listed".
+  ```
+
+- **It keeps the run on the prompt.** If the session stops early, or asks something the prompt
+  already answers ("should I continue?", "shall I add an extra?"), the watcher quotes the prompt
+  back to it. It does this at most twice without progress, and never past an ask-first item, the
+  prompt's own cap, or anything you told the session yourself.
+- **Everything else comes to you:** questions the prompt does not answer, every approval
+  (permission prompts included) and any failure. Restarting a failed run is your call, because a
+  rerun repeats its actions. Your replies are passed back in your own words, except for a prompt
+  the session is waiting on, which you answer there. For a secret or a risky step, the surest
+  answer is the one you type there yourself.
+- **It stays out of the work.** It does none of the session's work and edits nothing in its folder,
+  because two sessions editing one folder collide. It adds nothing the prompt left out unless you
+  ask.
+- **It stops** when the done-list holds, with a final report, or when you say "stop watching".
+  Stopping the watch leaves the run going; "stop the run" interrupts its current turn, and you are
+  told if a message from the watcher is still waiting to run next.
+
+### Where it is not offered
+
+- In a Claude chat, in Cursor or Codex, and in Claude Code in a terminal. A terminal session can
+  start background sessions (`claude --bg`), but a reliable way to start and watch one from inside
+  a session has not been verified, so no offer is made there yet.
+- When the run notes name another agent, for example a prompt written for Codex.
+
+In those cases, paste the prompt yourself. You can bring the run's report back to the conversation
+where the prompt was forged and ask for it to be checked against the done-list.
+
+When nobody is there to answer the offer, it is still made, and nothing starts until you reply.
+
+**Cloud sessions** can be started from the desktop app, but they never report back to the session
+that started them, so they can only be left to run. A session started in its own git worktree
+commits to its own branch, and merging that branch is your decision.
+
+### At the end of a run
 
 **What to expect at the end.** Medium and Large prompts ask for a short report: what works, with
 the evidence; what does not; and what the agent needs from you. Smaller prompts end by showing the
@@ -409,7 +525,8 @@ and specific: a missing secret, a destructive or irreversible action, or a decis
 make. Everything else is the agent's to decide, note and move past.
 
 **Cost.** Sub-agents multiply token use, and workflows multiply it further. The run notes say so
-whenever a prompt uses them.
+whenever a prompt uses them. A watched run also uses tokens in the forging session each time it
+looks.
 
 ## 15. Phrase sheet
 
@@ -418,6 +535,11 @@ whenever a prompt uses them.
 | "Prompt forge: …", "a prompt to …", "best prompt for …" | A new prompt |
 | "Prompt forge, make me …" | It asks once: a prompt, or do it here? |
 | "Do it here" | It does the work in this session under the same rules |
+| "Run it", "start it in a new session" | Where the session can, it starts the prompt in a new session and leaves it to run |
+| "Run it and watch it", "…and keep me posted" | It starts the prompt in a new session and watches it against the done-list |
+| "How's it going?" (while watching) | One look at the session's transcript and a short report: what it is working on and the done-list marks. The session is not asked anything |
+| "Stop watching" | The watch ends; the run goes on |
+| "Stop the run" | Its current turn is interrupted; you are told if a message is still waiting to run |
 | "Quick", "light", "full", "make it Small" | That size is used |
 | "Add the …" (an item from Left out) | The extra goes into the prompt |
 | "Drop the …" | The item comes out |
@@ -440,6 +562,20 @@ what, and it gets added. If you want the heavier treatment from the start, ask f
 Because the ask named the thing itself and the session could have produced it. Say "a prompt to…"
 or "do it here" next time and the question does not appear.
 
+**It did not offer to run the prompt.**
+The offer appears only where the session can start a session you can open, in the agent and
+folder the run notes name, and only if you had not already said how to run it. In a Claude chat,
+in a terminal, or for a prompt written for Codex or Cursor, paste it yourself. See
+[Where it is not offered](#where-it-is-not-offered).
+
+**Why does the new session not see our conversation?**
+On purpose. The prompt is written to stand alone, and the conversation holds the extras that were
+left out. A session that saw them would tend to build them.
+
+**Can it update me every few minutes?**
+No. It looks when the session stops and whenever you ask, because timed checks only spend tokens.
+Ask "how's it going?" at any time for a fresh look.
+
 **Why were no sub-agents used?**
 None of the four tests held. The work was small, or its steps built on each other. Ask for
 sub-agents and they go in.
@@ -454,8 +590,8 @@ mention of a prompt is not meant to trigger it.
 
 **Can I have the old, heavier style?**
 Version 1.0 is kept in [`archive/v1.0/`](../archive/v1.0/README.md). Before going back, consider
-asking version 1.1 for "full", or for the specific parts you miss, such as a plan file, a review
-or test-first rules.
+asking the current version for "full", or for the specific parts you miss, such as a plan file, a
+review or test-first rules.
 
 **Something in this guide is wrong.**
 The skill file is the authority. Please

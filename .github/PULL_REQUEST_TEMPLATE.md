@@ -7,7 +7,7 @@ The ask, the prompt the skill produced, and what went wrong. Link the issue if t
 ## Checklist
 
 - [ ] The change is the smallest edit that fixes the case
-- [ ] `python tests/run_checks.py` passes
+- [ ] `python3 tests/run_checks.py` passes
 - [ ] `SKILL.md` before and after: ___ lines → ___ lines
 - [ ] `docs/USAGE.md` matches the new behaviour
 - [ ] `docs/DESIGN.md` has a new or amended decision, if behaviour changed

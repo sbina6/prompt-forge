@@ -1,6 +1,6 @@
 """Print the release notes for the current version: its section of CHANGELOG.md.
 
-Run from anywhere:  python tools/release_notes.py
+Run from anywhere:  python3 tools/release_notes.py
 The release workflow uses the output as the text of the GitHub release.
 """
 from __future__ import annotations

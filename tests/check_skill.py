@@ -1,6 +1,6 @@
 """Mechanical checks on skill/prompt-forge/SKILL.md.
 
-Run from anywhere:  python tests/check_skill.py
+Run from anywhere:  python3 tests/check_skill.py
 Exit code 0 means every check passed.
 """
 from __future__ import annotations
@@ -53,7 +53,9 @@ def main() -> int:
     import release_notes  # in tools/, next to skill_meta
 
     report("release notes can be extracted for this version", bool(release_notes.notes(version)))
-    stale = re.findall(r"\bv2\b|\bversion 2\b|prompt-forge-v2", text, re.I)
+    # "v2" was the working name of the 1.1 rebuild. A bare "v2" or "version 2" is a leftover of it;
+    # a real number such as "version 2.1" is not.
+    stale = re.findall(r"\bv2\b(?!\.\d)|\bversion 2\b(?!\.\d)|prompt-forge-v2\b(?!\.\d)", text, re.I)
     report("no leftover 'v2' labels", not stale, str(stale) if stale else "")
 
     # --- shape and size -----------------------------------------------------
@@ -103,10 +105,21 @@ def main() -> int:
         ],
         "write, cut, test, deliver": ["### Write", "### Cut", "### Test", "### Deliver"],
         "agent notes and fix table": ["## Agent notes", "## Fixing an existing prompt", "| Symptom |"],
+        "run offer, launch and watch": [
+            "5. If you can start a session the user can open", "start it fresh", "To watch, look only when",
+        ],
     }
     for label, keys in needles.items():
         missing = [k for k in keys if k not in body]
         report(label, not missing, f"missing {missing}" if missing else "")
+
+    # The method is written in terms of capabilities (DESIGN.md D08). Session tools are named only
+    # in "Agent notes", which carries the date it was checked.
+    method = text[:core_end] if core_end > 0 else text
+    tools = ["start_session", "SendMessage", "list_events", "get_session", "wake_when_done", "stop_session",
+             "list_start_targets", "notify_when_idle", "list_sessions", "wrap_up"]
+    named = [t for t in tools if t in method]
+    report("no session-tool names before 'Agent notes'", not named, str(named) if named else "")
 
     info(f"SKILL.md: {lines} lines, {sm.words(text)} words")
     print("\nRESULT:", "ALL PASS" if ok else "SOME FAILED")

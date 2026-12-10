@@ -4,7 +4,7 @@ Each example file starts with a comment such as
     <!-- example: tier=Medium loop=coverage delegates=yes review=no -->
 and contains the forged prompt in its first ````text block.
 
-Run from anywhere:  python tests/check_examples.py
+Run from anywhere:  python3 tests/check_examples.py
 """
 from __future__ import annotations
 

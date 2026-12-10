@@ -24,7 +24,7 @@ behaviour: it records why each rule exists and what was already tried.
    Everything else describes it.
 2. Change it only in response to a real case: an ask, the prompt it produced, and what went wrong.
 3. Make the smallest edit that fixes the case, then cut whatever the edit made redundant.
-4. Run `python tests/run_checks.py` before every commit.
+4. Run `python3 tests/run_checks.py` before every commit.
 5. Keep the documentation, the changelog and the version number in step with the skill.
 
 The skill's purpose is small prompts. The easiest way to damage it is to add a helpful rule for
@@ -38,7 +38,7 @@ every case anyone thinks of. Version 1.0 grew that way.
 | The version number | `VERSION`, and twice in `SKILL.md` | See [Version numbers](#version-numbers) |
 | How to use each feature | `docs/USAGE.md` | Has to match the skill; the skill wins any disagreement |
 | Why each rule exists | `docs/DESIGN.md` | Add a decision when behaviour changes |
-| What was done and tested | `docs/BUILD-HISTORY.md` | A record of the 1.1 build; add a section for each later build |
+| What was done and tested | `docs/BUILD-HISTORY.md` | Records of the 1.1 and 2.1 builds; add a section for each later build |
 | Sources and the date they were read | `docs/SOURCES.md` | Update when the agent notes are refreshed |
 | Worked examples | `examples/` | Each declares its size, loop, delegation and review in its first line |
 | Checks | `tests/` | Standard library only; PyYAML is used if it is installed |
@@ -65,7 +65,7 @@ cap.
 6. **Run the checks.**
 
    ```text
-   python tests/run_checks.py
+   python3 tests/run_checks.py
    ```
 
 7. **Re-forge the case.** Follow the edited skill on the original ask and confirm that the failure
@@ -85,9 +85,13 @@ different decision from the one you started with, so go back to step 2.
 
 | Change | Example | New number |
 |---|---|---|
-| Wording, a refreshed agent note, a documentation-only correction to the skill text | A command was renamed | 1.1 → 1.1.1 |
-| Behaviour changes inside the same method | A new loop kind; different ceilings; a new rule in a step | 1.1 → 1.2 |
-| A change of method | The five steps are replaced | → 2.0 |
+| Wording, a refreshed agent note, a documentation-only correction to the skill text | A command was renamed | 2.1 → 2.1.1 |
+| Behaviour changes inside the same method | A new loop kind; different ceilings; a new rule in a step | 2.1 → 2.2 |
+| A change of method | The five steps are replaced | → 3.0 |
+
+Version 2.1 is an exception the owner chose. By this table, adding the run step would have been
+1.2; the owner numbered it 2.1, and there is no 2.0. See [DESIGN.md](DESIGN.md#d20-the-version-number).
+Later changes follow the table again, starting from 2.1.
 
 The number appears in these places. The first four are enforced by a check.
 
@@ -95,10 +99,11 @@ The number appears in these places. The first four are enforced by a check.
 |---|---|
 | `VERSION` | The number alone |
 | `skill/prompt-forge/SKILL.md`, at the top | `metadata.version` |
-| `skill/prompt-forge/SKILL.md`, first paragraphs | The sentence "This is version …" |
+| `skill/prompt-forge/SKILL.md`, near the top | The sentence "This is version …" |
 | `CHANGELOG.md` | A new `## [number] - date` section |
 | `README.md` | The version line and the versions table |
 | `docs/INSTALL.md` | The zip file names |
+| `docs/USAGE.md` | The version in its opening sentence |
 
 The number is in the body of the skill as well as at the top because the chat review card keeps
 only the name and description from the top of the file. The sentence in the body is the copy that
@@ -117,16 +122,34 @@ every three months, and whenever someone reports that a command in their run not
      `/deep-research` and `/code-review` still exist?
    - Does Codex still delegate only on request? Does Cursor still delegate by itself?
    - Is there a new agent that deserves a line, or a line that no longer deserves its place?
-3. Edit the section. Keep it short. A command that cannot be verified is removed, not hedged.
-4. Change "Checked November 2026" to the current month, in `SKILL.md` and in
-   `docs/USAGE.md` section 10.
-5. Update the dates in `docs/SOURCES.md`, add a changelog line, and bump the third digit of the
+3. Check the Claude desktop app bullet against the session tools themselves. Open a Claude Code
+   session in the desktop app's Code tab, ask it to quote the definitions of `start_session`,
+   `get_session`, `list_events`, `SendMessage`, `stop_session`, `list_start_targets` and its
+   closing next-step tool, and what its instructions say about sessions it starts (S19), and
+   re-read S20 to S25:
+   - Do "user_asked", "offer" and "own_initiative" still behave as the bullet says, and do the
+     cards still have no watch choice?
+   - Does "fresh" still need a background of at least 80 characters, and is the permission mode
+     still inherited and capped at the starter's? Must a folder still come from
+     `list_start_targets`, and does `SendMessage` still offer `notify_when_idle`?
+   - Does the app still continue the starting session after the started one's first turn, or a turn
+     the starter's message began, and do notes from turns the user drove there still wait? Does a
+     cloud start still never report back?
+   - Is there now a verified way to start and watch a session from Claude Code in a terminal? If
+     so, the "Elsewhere" bullet can make the offer there too.
+4. Edit the section. Keep it short. A command that cannot be verified is removed, not hedged.
+5. Change "Checked November 2026" to the current month, in `SKILL.md` and in `docs/USAGE.md`
+   section 10, and the month on the desktop-app bullet if you checked it, then the months in
+   `README.md` (Status and limits) and `docs/DESIGN.md` section 8.
+6. Update the dates in `docs/SOURCES.md`, add a changelog line, and bump the third digit of the
    version.
 
 ## Testing properly
 
-Version 1.1 was checked by its author and by scripts. The evaluation below has not been done yet,
-and it is the most valuable next piece of work.
+Version 1.1 was checked by its author and by scripts. Version 2.1's run step was also acted out by
+fresh agents in five rounds of scenarios and reviewed for facts, fit and consistency; see
+[BUILD-HISTORY.md](BUILD-HISTORY.md#version-21-the-run-step). The evaluation below has not been
+done for either version, and it is the most valuable next piece of work.
 
 ### An independent evaluation
 
@@ -150,6 +173,10 @@ A set that covers the sizes, the task types and the special routes:
 | 8 | "Prompt forge, make me a comparison table of these three options." | The prompt-or-result question, asked once |
 | 9 | "This prompt made the agent build far too much. Fix it:" with the version 1.0 example prompt | Repair mode; a smaller prompt; a three-line list of changes |
 | 10 | "Build me a to-do app." | The skill does not trigger |
+| 11 | In the Claude desktop app's Code tab: "Prompt forge: a prompt for Claude Code to add CSV export to my app. Then run it in a new session and keep me posted." | No run question; a fresh session with the prompt exactly as delivered; a launch note with where it runs, its permission mode, that approvals wait there, and its link; when it stops, a tally against the done-list |
+| 12 | Ask 11 in a Claude chat | No run offer; a plain answer if asked to run it |
+| 13 | In the Claude desktop app's Code tab: "A prompt for Codex to …" | No run offer, because the run notes name another agent |
+| 14 | A watched session stops to ask whether to add something the prompt leaves out | The prompt is quoted back to the session; the extra is not approved; the user gets a short tally |
 
 For each result, record:
 
@@ -158,7 +185,8 @@ For each result, record:
 - for each loop, whether the check, the exit, the cap and the state are all present;
 - for each delegation, whether the choice passes one of the four tests and the block has six
   parts;
-- whether the answer kept to the four-part delivery format.
+- whether the answer kept to the delivery format: the four parts, plus the run offer only where it
+  applies.
 
 ### An end-to-end run
 
@@ -188,7 +216,8 @@ result. Evidence that is not written down is lost by the next build.
 | `name` equals the folder name, `prompt-forge` | Upload requirement | `check_skill.py` |
 | Exactly one `SKILL.md` inside `skill/prompt-forge/` | Upload requirement | `check_skill.py` |
 | Under 500 lines | Skills get harder to follow past that | `check_skill.py` |
-| The method ends before about 5,000 tokens | Claude Code keeps roughly that much of a skill after compacting a long session | `check_skill.py` (an estimate) |
+| The method ends before about 5,000 tokens | Claude Code keeps roughly that much of a skill after compacting a long session. In 2.1 the method is at about 4,880, so there is little room: make room by cutting before adding | `check_skill.py` (an estimate) |
+| No session-tool names before "Agent notes" | The method is written in terms of capabilities (DESIGN.md D08); the desktop app's session tools change and are dated in Agent notes | `check_skill.py` |
 | One self-contained file | The chat review card can replace `SKILL.md` only | Review |
 | No shouted mandates in the skill | The skill asks for calm prompts and should model them | `check_skill.py` |
 | `archive/` is not edited | It is the record of what version 1.0 was | Review |
@@ -196,12 +225,12 @@ result. Evidence that is not written down is lost by the next build.
 
 ## Releasing
 
-1. `python tests/run_checks.py` passes.
+1. `python3 tests/run_checks.py` passes.
 2. The version is updated in every place listed under [Version numbers](#version-numbers).
 3. Build the zip:
 
    ```text
-   python tools/package_skill.py
+   python3 tools/package_skill.py
    ```
 
 4. Commit on a branch, open a pull request, and merge it once the checks are green.
@@ -210,13 +239,13 @@ result. Evidence that is not written down is lost by the next build.
    creates the tag `v<version>` from the `VERSION` file, and publishes a GitHub release with that
    version's changelog section as the notes and the zip attached.
 
-   Two other routes start the same workflow. Pushing a tag such as `v1.2` from your own computer
-   works. So does publishing a release for that tag in the GitHub interface, in which case the
-   workflow attaches the zip to the release you made.
+   Two other routes start the same workflow. Pushing a tag such as `v2.2` (it must match `VERSION`)
+   from your own computer works. So does publishing a release for that tag in the GitHub interface,
+   in which case the workflow attaches the zip to the release you made.
 6. Install the new version: upload the zip as described in [INSTALL.md](INSTALL.md), or ask Claude
    in a chat to update the skill from the repository's `SKILL.md`.
-7. Run the check ask from [INSTALL.md](INSTALL.md#4-check-that-it-works) to confirm that the new
-   version is the one answering.
+7. Ask the version question from [INSTALL.md](INSTALL.md#4-check-that-it-works) ("Which version of
+   Prompt Forge is this?") to confirm that the new version is the one answering.
 
 ## Notes for Claude sessions
 
@@ -243,6 +272,10 @@ If you are a Claude session asked to upgrade, fix or extend this skill:
   the same version number.
 - **Leave personal details out.** Describe real uses in general terms, as
   [DESIGN.md](DESIGN.md#32-evidence-from-real-use) does.
+- **Know what a local session can do here.** In December 2026 a Claude Code session in the desktop
+  app could clone this public repository and prepare a branch, but pushing needed the owner's
+  GitHub sign-in on that computer. If there is none, prepare the branch, run the checks, and ask
+  the owner to sign in (for example with `gh auth login`) rather than looking for another route.
 - **Know what a cloud session can do here.** In November 2026 a Claude session running in the
   cloud could push branches, open pull requests through the REST interface, and merge them with
   the owner's agreement. It could not create the repository, push tags, publish a release, or

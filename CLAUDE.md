@@ -13,8 +13,8 @@ rough idea into a right-sized prompt for an autonomous agent.
 
 ## Commands
 
-- `python tests/run_checks.py` runs every check. Run it before each commit.
-- `python tools/package_skill.py` builds `dist/prompt-forge-<version>.zip`.
+- `python3 tests/run_checks.py` runs every check. Run it before each commit.
+- `python3 tools/package_skill.py` builds `dist/prompt-forge-<version>.zip`.
 - Releases are published by `.github/workflows/release.yml`. The owner starts it from the Actions
   tab once the pull request is merged. A cloud session may be refused when it pushes a tag; if
   so, leave the release to the owner.
@@ -35,8 +35,11 @@ The full procedure is in `docs/MAINTAINING.md`.
 
 - At the top of `SKILL.md`, use only `name`, `description`, `license`, `compatibility`, `metadata`
   and `allowed-tools`. The description is at most 1,024 characters and has no angle brackets.
-- Keep `SKILL.md` under 500 lines, with the method (everything before "Agent notes") inside
-  roughly 5,000 tokens.
+- Keep `SKILL.md` under 500 lines, with the method (everything before "Agent notes") inside roughly
+  5,000 tokens. Since 2.1 it is at 495 lines and about 4,880 tokens, so cut before you add.
+- Name the desktop app's session tools (`start_session`, `SendMessage` and the rest) only in "Agent
+  notes", with the month they were checked. The method speaks of capabilities, and a check rejects
+  those names before "Agent notes".
 - Do not move content out of `SKILL.md` into other files. The chat review card can replace that
   one file only.
 - `archive/` is history. Do not edit it.
